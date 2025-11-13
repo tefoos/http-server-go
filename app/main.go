@@ -60,7 +60,9 @@ func handlePath(path string) string {
 
 	parts := strings.Split(path, "/")[1:]
 	if parts[0] == "echo" {
-		response := "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 3\r\n\r\n" + parts[1]
+		content := parts[1]
+		contentlen := len(content)
+		response := fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s", contentlen, content)
 		return response
 	}
 
