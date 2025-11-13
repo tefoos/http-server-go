@@ -58,5 +58,11 @@ func handlePath(path string) string {
 		return "HTTP/1.1 200 OK\r\n\r\n"
 	}
 
+	parts := strings.Split(path, "/")[1:]
+	if parts[0] == "echo" {
+		response := "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 3\r\n\r\n" + parts[1]
+		return response
+	}
+
 	return "HTTP/1.1 404 Not Found\r\n\r\n"
 }
