@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"strings"
 )
 
 func main() {
@@ -13,15 +14,49 @@ func main() {
 		os.Exit(1)
 	}
 
-	conn, err := l.Accept()
+	defer l.Close()
+
+	fmt.Println("Server is listening on port 4221")
+
+	for {
+		conn, err := l.Accept()
+		if err != nil {
+			fmt.Println("Error accepting connection: ", err.Error())
+			os.Exit(1)
+		}
+
+		handleClient(conn)
+	}
+}
+
+func handleClient(conn net.Conn) {
+	defer conn.Close()
+
+	buf := make([]byte, 1024)
+	_, err := conn.Read(buf)
 	if err != nil {
-		fmt.Println("Error accepting connection: ", err.Error())
-		os.Exit(1)
+		return
 	}
 
-	_, err = conn.Write([]byte("HTTP/1.1 200 OK\r\n\r\n"))
+	request := string(buf)
+	tokens := getTokens(request)
+	response := handlePath(tokens[1])
+	_, err = conn.Write([]byte(response))
 	if err != nil {
-		fmt.Println("Error writing the message", err.Error())
-		os.Exit(1)
+		return
 	}
+}
+
+func getTokens(request string) []string {
+	tokens := strings.Fields(request)
+
+	return tokens
+}
+
+func handlePath(path string) string {
+	if path == "/" {
+		return "HTTP/1.1 200 OK\r\n\r\n"
+	}
+
+	return "HTTP/1.1 404 Not Found\r\n\r\n"
 }
