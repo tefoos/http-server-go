@@ -38,33 +38,44 @@ func handleClient(conn net.Conn) {
 		return
 	}
 
-	request := string(buf)
-	tokens := getTokens(request)
-	response := handlePath(tokens[1])
+	httpRequest := getHTTPRequest(buf)
+	response := handleRequest(httpRequest)
 	_, err = conn.Write([]byte(response))
 	if err != nil {
 		return
 	}
 }
 
-func getTokens(request string) []string {
-	tokens := strings.Fields(request)
+func handleRequest(request HTTPRequest) string {
+	var response string
 
-	return tokens
+	mainPath := request.Path[0]
+
+	switch mainPath {
+	case "/":
+		response = "HTTP/1.1 200 OK\r\n\r\n"
+	case "/echo":
+		content := request.Path[1]
+		response = Echo(content)
+	case "/user-agent":
+		response = UserAgent(request.Headers["User-Agent"])
+	default:
+		response = "HTTP/1.1 404 Not Found\r\n\r\n"
+
+	}
+	return response
 }
 
-func handlePath(path string) string {
-	if path == "/" {
-		return "HTTP/1.1 200 OK\r\n\r\n"
-	}
+func Echo(content string) string {
+	trimmedContent := strings.TrimLeft(content, `/`)
+	contentLen := len(trimmedContent)
+	response := fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s", contentLen, trimmedContent)
 
-	parts := strings.Split(path, "/")[1:]
-	if parts[0] == "echo" {
-		content := parts[1]
-		contentlen := len(content)
-		response := fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s", contentlen, content)
-		return response
-	}
+	return response
+}
 
-	return "HTTP/1.1 404 Not Found\r\n\r\n"
+func UserAgent(userAgent string) string {
+	contentLen := len(userAgent)
+	response := fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s", contentLen, userAgent)
+	return response
 }
