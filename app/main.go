@@ -66,7 +66,11 @@ func handleRequest(request HTTPRequest) string {
 		response = UserAgent(request.Headers["User-Agent"])
 	case "/files":
 		fileName := request.Path[1]
-		response = GetFile(fileName)
+		if request.Method == "POST" {
+			response = PostFile(fileName, request.Body)
+		} else {
+			response = GetFile(fileName)
+		}
 	default:
 		response = "HTTP/1.1 404 Not Found\r\n\r\n"
 
@@ -86,6 +90,11 @@ func UserAgent(userAgent string) string {
 	contentLen := len(userAgent)
 	response := fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s", contentLen, userAgent)
 	return response
+}
+
+func PostFile(fileName string, content string) string {
+	writeFile(content, *directory, fileName)
+	return "HTTP/1.1 201 Created\r\n\r\n"
 }
 
 func GetFile(fileName string) string {

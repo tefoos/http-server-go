@@ -6,8 +6,10 @@ import (
 )
 
 type HTTPRequest struct {
+	Method  string
 	Path    []string
 	Headers map[string]string
+	Body    string
 }
 
 func getHTTPRequest(request []byte) HTTPRequest {
@@ -16,13 +18,13 @@ func getHTTPRequest(request []byte) HTTPRequest {
 	}
 
 	lines := bytes.Split(request, []byte("\r\n"))
-
 	if len(lines) == 0 {
 		return req
 	}
 
 	parts := bytes.Split(lines[0], []byte(" "))
 	if len(parts) >= 1 {
+		req.Method = string(parts[0])
 		req.Path = CreatePathArray(string(parts[1]))
 	}
 
@@ -41,6 +43,7 @@ func getHTTPRequest(request []byte) HTTPRequest {
 		}
 	}
 
+	req.Body = string(lines[len(lines)-1])
 	return req
 }
 

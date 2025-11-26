@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 func readFile(file string, directory string) (string, error) {
@@ -15,4 +16,21 @@ func readFile(file string, directory string) (string, error) {
 	fileContent := string(r)
 
 	return fileContent, nil
+}
+
+func writeFile(fileContent string, directory string, file string) {
+	path := filepath.Join(directory, file)
+	newFile, err := os.Create(path)
+	if err != nil {
+		panic(err)
+	}
+
+	defer newFile.Close()
+	trimmedContent := strings.Trim(fileContent, "\x00")
+	_, err = newFile.WriteString(trimmedContent)
+	if err != nil {
+		panic(err)
+	}
+
+	newFile.Sync()
 }
