@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"strings"
 )
 
 var directory = flag.String("directory", ".", "TBD")
@@ -58,51 +57,16 @@ func handleRequest(request HTTPRequest) string {
 
 	switch mainPath {
 	case "/":
-		response = "HTTP/1.1 200 OK\r\n\r\n"
+		response = StatusOK.ShortResponse()
 	case "/echo":
-		content := request.Path[1]
-		response = Echo(content)
+		response = request.Echo()
 	case "/user-agent":
-		response = UserAgent(request.Headers["User-Agent"])
+		response = request.UserAgent()
 	case "/files":
-		fileName := request.Path[1]
-		if request.Method == "POST" {
-			response = PostFile(fileName, request.Body)
-		} else {
-			response = GetFile(fileName)
-		}
+		response = request.Files()
 	default:
-		response = "HTTP/1.1 404 Not Found\r\n\r\n"
+		response = StatusNotFound.ShortResponse()
 
 	}
-	return response
-}
-
-func Echo(content string) string {
-	trimmedContent := strings.TrimLeft(content, `/`)
-	contentLen := len(trimmedContent)
-	response := fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s", contentLen, trimmedContent)
-
-	return response
-}
-
-func UserAgent(userAgent string) string {
-	contentLen := len(userAgent)
-	response := fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %d\r\n\r\n%s", contentLen, userAgent)
-	return response
-}
-
-func PostFile(fileName string, content string) string {
-	writeFile(content, *directory, fileName)
-	return "HTTP/1.1 201 Created\r\n\r\n"
-}
-
-func GetFile(fileName string) string {
-	file, err := readFile(fileName, *directory)
-	if err != nil {
-		return "HTTP/1.1 404 Not Found\r\n\r\n"
-	}
-	fileLen := len(file)
-	response := fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: %d\r\n\r\n%s", fileLen, file)
 	return response
 }
