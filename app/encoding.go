@@ -1,5 +1,10 @@
 package main
 
+import (
+	"fmt"
+	"strings"
+)
+
 type Encoding string
 
 const (
@@ -15,9 +20,22 @@ func isValidEncoding(e string) bool {
 }
 
 func (r *HTTPRequest) ValidEncoding() (string, bool) {
-	encoding := r.Headers["Accept-Encoding"]
-	if isValidEncoding(encoding) {
-		return encoding, true
+	encoders := strings.Split(r.Headers["Accept-Encoding"], ",")
+	validEncoders := []string{}
+
+	for _, v := range encoders {
+		t := strings.TrimSpace(v)
+		if isValidEncoding(t) {
+			validEncoders = append(validEncoders, t)
+		}
 	}
-	return "", false
+
+	if len(validEncoders) == 0 {
+		return "", false
+	}
+
+	fmt.Print(validEncoders)
+	result := strings.Join(validEncoders, ", ")
+
+	return result, true
 }
