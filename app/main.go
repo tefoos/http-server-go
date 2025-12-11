@@ -44,14 +44,14 @@ func handleClient(conn net.Conn) {
 	}
 	httpRequest := getHTTPRequest(buf)
 	response := handleRequest(httpRequest)
-	_, err = conn.Write([]byte(response))
+	_, err = conn.Write(response)
 	if err != nil {
 		return
 	}
 }
 
-func handleRequest(request HTTPRequest) string {
-	var response string
+func handleRequest(request HTTPRequest) []byte {
+	var response []byte
 
 	mainPath := request.Path[0]
 

@@ -64,29 +64,36 @@ func CreatePathArray(path string) []string {
 	return result
 }
 
-func (r *HTTPRequest) Echo() string {
-	content := r.Path[1]
-	trimmedContent := strings.TrimLeft(content, `/`)
-	contentLen := len(trimmedContent)
+func (r *HTTPRequest) Echo() []byte {
+	encoding, hasEncoding := r.ValidEncoding()
+	trimmedContent := strings.TrimLeft(r.Path[1], `/`)
 
-	headers := r.TextPlainHeaders(contentLen)
+	var c []byte
+	if hasEncoding && strings.Contains(encoding, "gzip") {
+		c = encodeGZIP(trimmedContent)
+	} else {
+		c = []byte(trimmedContent)
+	}
 
-	response := StatusOK.Response(headers, trimmedContent)
-	return response
+	return StatusOK.Response(r.TextPlainHeaders(len(c)), c)
 }
 
-func (r *HTTPRequest) UserAgent() string {
+func (r *HTTPRequest) UserAgent() []byte {
 	userAgent := r.Headers["User-Agent"]
-	contentLen := len(userAgent)
+	encoding, hasEncoding := r.ValidEncoding()
 
-	headers := r.TextPlainHeaders(contentLen)
+	var a []byte
+	if hasEncoding && strings.Contains(encoding, "gzip") {
+		a = encodeGZIP(userAgent)
+	} else {
+		a = []byte(userAgent)
+	}
 
-	response := StatusOK.Response(headers, userAgent)
-	return response
+	return StatusOK.Response(r.TextPlainHeaders(len(a)), a)
 }
 
-func (r *HTTPRequest) Files() string {
-	var response string
+func (r *HTTPRequest) Files() []byte {
+	var response []byte
 	switch r.Method {
 	case "POST":
 		response = r.PostFile()
@@ -98,7 +105,7 @@ func (r *HTTPRequest) Files() string {
 	return response
 }
 
-func (r *HTTPRequest) PostFile() string {
+func (r *HTTPRequest) PostFile() []byte {
 	fileName := r.Path[1]
 	content := r.Body
 	writeFile(content, *directory, fileName)
@@ -106,14 +113,20 @@ func (r *HTTPRequest) PostFile() string {
 	return response
 }
 
-func (r *HTTPRequest) GetFile() string {
+func (r *HTTPRequest) GetFile() []byte {
+	encoding, hasEncoding := r.ValidEncoding()
 	fileName := r.Path[1]
 	file, err := readFile(fileName, *directory)
 	if err != nil {
 		return StatusNotFound.ShortResponse()
 	}
-	fileLen := len(file)
-	headers := r.OctetStreamHeaders(fileLen)
-	response := StatusOK.Response(headers, file)
-	return response
+
+	var content []byte
+	if hasEncoding && strings.Contains(encoding, "gzip") {
+		content = encodeGZIP(string(file))
+	} else {
+		content = file
+	}
+
+	return StatusOK.Response(r.OctetStreamHeaders(len(content)), content)
 }

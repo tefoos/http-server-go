@@ -7,15 +7,14 @@ import (
 	"strings"
 )
 
-func readFile(file string, directory string) (string, error) {
+func readFile(file string, directory string) ([]byte, error) {
 	path := filepath.Join(directory, file)
 	r, err := os.ReadFile(path)
 	if err != nil {
-		return "", fmt.Errorf("file not found")
+		return nil, fmt.Errorf("file not found")
 	}
-	fileContent := string(r)
 
-	return fileContent, nil
+	return r, nil
 }
 
 func writeFile(fileContent string, directory string, file string) {

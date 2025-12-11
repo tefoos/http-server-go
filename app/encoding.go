@@ -1,7 +1,8 @@
 package main
 
 import (
-	"fmt"
+	"bytes"
+	"compress/gzip"
 	"strings"
 )
 
@@ -34,8 +35,16 @@ func (r *HTTPRequest) ValidEncoding() (string, bool) {
 		return "", false
 	}
 
-	fmt.Print(validEncoders)
 	result := strings.Join(validEncoders, ", ")
 
 	return result, true
+}
+
+func encodeGZIP(content string) []byte {
+	var b bytes.Buffer
+	w := gzip.NewWriter(&b)
+	w.Write([]byte(content))
+	w.Close()
+
+	return b.Bytes()
 }

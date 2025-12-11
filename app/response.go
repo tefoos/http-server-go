@@ -26,7 +26,7 @@ func (s StatusCode) Label() string {
 	}
 }
 
-func (s StatusCode) Response(headers map[string]string, body string) string {
+func (s StatusCode) Response(headers map[string]string, body []byte) []byte {
 	var builder strings.Builder
 
 	builder.WriteString(fmt.Sprintf("HTTP/1.1 %d %s\r\n", s, s.Label()))
@@ -37,13 +37,12 @@ func (s StatusCode) Response(headers map[string]string, body string) string {
 
 	builder.WriteString("\r\n")
 
-	if body != "" {
-		builder.WriteString(body)
-	}
-	return builder.String()
+	response := append([]byte(builder.String()), body...)
+
+	return response
 }
 
-func (s StatusCode) ResponseNoBody(headers map[string]string) string {
+func (s StatusCode) ResponseNoBody(headers map[string]string) []byte {
 	var builder strings.Builder
 
 	builder.WriteString(fmt.Sprintf("HTTP/1.1 %d %s\r\n", s, s.Label()))
@@ -54,13 +53,15 @@ func (s StatusCode) ResponseNoBody(headers map[string]string) string {
 
 	builder.WriteString("\r\n")
 
-	return builder.String()
+	response := []byte(builder.String())
+	return response
 }
 
-func (s StatusCode) ShortResponse() string {
+func (s StatusCode) ShortResponse() []byte {
 	var builder strings.Builder
 
 	builder.WriteString(fmt.Sprintf("HTTP/1.1 %d %s\r\n\r\n", s, s.Label()))
 
-	return builder.String()
+	response := []byte(builder.String())
+	return response
 }
