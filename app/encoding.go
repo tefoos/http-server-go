@@ -40,11 +40,18 @@ func (r *HTTPRequest) ValidEncoding() (string, bool) {
 	return result, true
 }
 
-func encodeGZIP(content string) []byte {
+func encodeGZIP(content string) ([]byte, error) {
 	var b bytes.Buffer
 	w := gzip.NewWriter(&b)
-	w.Write([]byte(content))
-	w.Close()
+	_, err := w.Write([]byte(content))
+	if err != nil {
+		return nil, err
+	}
 
-	return b.Bytes()
+	err = w.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	return b.Bytes(), nil
 }

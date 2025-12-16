@@ -68,9 +68,15 @@ func (r *HTTPRequest) Echo() []byte {
 	encoding, hasEncoding := r.ValidEncoding()
 	trimmedContent := strings.TrimLeft(r.Path[1], `/`)
 
-	var c []byte
+	var (
+		c   []byte
+		err error
+	)
 	if hasEncoding && strings.Contains(encoding, "gzip") {
-		c = encodeGZIP(trimmedContent)
+		c, err = encodeGZIP(trimmedContent)
+		if err != nil {
+			return StatusServerError.ShortResponse()
+		}
 	} else {
 		c = []byte(trimmedContent)
 	}
@@ -82,9 +88,15 @@ func (r *HTTPRequest) UserAgent() []byte {
 	userAgent := r.Headers["User-Agent"]
 	encoding, hasEncoding := r.ValidEncoding()
 
-	var a []byte
+	var (
+		a   []byte
+		err error
+	)
 	if hasEncoding && strings.Contains(encoding, "gzip") {
-		a = encodeGZIP(userAgent)
+		a, err = encodeGZIP(userAgent)
+		if err != nil {
+			return StatusServerError.ShortResponse()
+		}
 	} else {
 		a = []byte(userAgent)
 	}
@@ -114,19 +126,26 @@ func (r *HTTPRequest) PostFile() []byte {
 }
 
 func (r *HTTPRequest) GetFile() []byte {
+	var (
+		file []byte
+		c    []byte
+		err  error
+	)
 	encoding, hasEncoding := r.ValidEncoding()
 	fileName := r.Path[1]
-	file, err := readFile(fileName, *directory)
+	file, err = readFile(fileName, *directory)
 	if err != nil {
 		return StatusNotFound.ShortResponse()
 	}
 
-	var content []byte
 	if hasEncoding && strings.Contains(encoding, "gzip") {
-		content = encodeGZIP(string(file))
+		c, err = encodeGZIP(string(file))
+		if err != nil {
+			return StatusServerError.ShortResponse()
+		}
 	} else {
-		content = file
+		c = file
 	}
 
-	return StatusOK.Response(r.OctetStreamHeaders(len(content)), content)
+	return StatusOK.Response(r.OctetStreamHeaders(len(c)), c)
 }

@@ -8,9 +8,10 @@ import (
 type StatusCode int
 
 const (
-	StatusOK       StatusCode = 200
-	StatusCreated  StatusCode = 201
-	StatusNotFound StatusCode = 404
+	StatusOK          StatusCode = 200
+	StatusCreated     StatusCode = 201
+	StatusNotFound    StatusCode = 404
+	StatusServerError StatusCode = 500
 )
 
 func (s StatusCode) Label() string {
@@ -21,6 +22,8 @@ func (s StatusCode) Label() string {
 		return "Created"
 	case StatusNotFound:
 		return "Not Found"
+	case StatusServerError:
+		return "Internal Server Error"
 	default:
 		return "Unknown"
 	}

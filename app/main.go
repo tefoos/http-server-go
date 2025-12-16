@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io"
 	"net"
 	"os"
 )
@@ -19,7 +20,7 @@ func main() {
 	flag.Parse()
 	fmt.Println("directory:", *directory)
 
-	defer l.Close()
+	defer func() { _ = l.Close() }()
 
 	fmt.Println("Server is listening on port 4221")
 
@@ -35,18 +36,25 @@ func main() {
 }
 
 func handleClient(conn net.Conn) {
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
-	buf := make([]byte, 1024)
-	_, err := conn.Read(buf)
-	if err != nil {
-		return
-	}
-	httpRequest := getHTTPRequest(buf)
-	response := handleRequest(httpRequest)
-	_, err = conn.Write(response)
-	if err != nil {
-		return
+	for {
+		buf := make([]byte, 1024)
+		_, err := conn.Read(buf)
+		if err != nil {
+			if err == io.EOF {
+				return
+			}
+			fmt.Println("Error reading client:", err.Error())
+			os.Exit(1)
+		}
+		httpRequest := getHTTPRequest(buf)
+		response := handleRequest(httpRequest)
+		_, err = conn.Write(response)
+		if err != nil {
+			fmt.Println("Error writing to client:", err.Error())
+			os.Exit(1)
+		}
 	}
 }
 
