@@ -55,6 +55,10 @@ func handleClient(conn net.Conn) {
 			fmt.Println("Error writing to client:", err.Error())
 			os.Exit(1)
 		}
+
+		if httpRequest.Headers["Connection"] == "close" {
+			break
+		}
 	}
 }
 

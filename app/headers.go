@@ -16,6 +16,10 @@ func (r *HTTPRequest) TextPlainHeaders(contentLen int) map[string]string {
 		headers["Content-Encoding"] = encoding
 	}
 
+	if r.Headers["Connection"] == "close" {
+		headers["Connection"] = "close"
+	}
+
 	return headers
 }
 
@@ -29,6 +33,10 @@ func (r *HTTPRequest) OctetStreamHeaders(fileLen int) map[string]string {
 
 	if isValid {
 		headers["Content-Encoding"] = encoding
+	}
+
+	if r.Headers["Connection"] == "close" {
+		headers["Connection"] = "close"
 	}
 
 	return headers
